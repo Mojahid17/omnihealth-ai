@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OmniHealth AI – Multiple Disease Prediction System</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+</head>
+<body>
+ 
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar" id="navbar">
+  <div class="nav-brand">
+    <span class="brand-icon">⬡</span>
+    <span class="brand-text">OmniHealth <em>AI</em></span>
+  </div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#home" class="nav-link active">Home</a></li>
+    <li><a href="#predict" class="nav-link">Predict</a></li>
+    <li><a href="#features" class="nav-link">Features</a></li>
+    <li><a href="#about" class="nav-link">About</a></li>
+    <li><a href="#contact" class="nav-link">Contact</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="btn-outline" onclick="openModal('loginModal')">Login</button>
+    <button class="btn-primary" onclick="openModal('registerModal')">Sign Up</button>
+  </div>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+ 
+<!-- ===== HERO ===== -->
+<section class="hero" id="home">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="pulse-dot"></span> AI-Powered Healthcare Intelligence
+    </div>
+    <h1 class="hero-title">
+      Predict Disease Risk<br />
+      <span class="gradient-text">Before It's Too Late</span>
+    </h1>
+    <p class="hero-sub">
+      OmniHealth AI uses advanced Machine Learning algorithms to instantly analyze your medical parameters and predict risk for Diabetes, Heart Disease, Liver Disease, and Kidney Disorders — all in one platform.
+    </p>
+    <div class="hero-cta">
+      <button class="btn-hero" onclick="showAllSymptoms()">
+        Start Health Scan
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+      <button class="btn-ghost" onclick="scrollTo('about')">Learn More</button>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-num" data-target="95">0</span><span>%</span><p>Accuracy</p></div>
+      <div class="stat-divider"></div>
+      <div class="stat"><span class="stat-num" data-target="4">0</span><p>Diseases Detected</p></div>
+      <div class="stat-divider"></div>
+      <div class="stat"><span class="stat-num" data-target="6">0</span><p>ML Algorithms</p></div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="health-card floating">
+      <div class="hc-header">
+        <span class="hc-dot green"></span>
+        <span class="hc-label">Live Analysis</span>
+      </div>
+      <div class="hc-vitals">
+        <div class="vital"><span>Glucose</span><strong>98 mg/dL</strong><div class="vital-bar"><div class="vb-fill" style="width:55%;background:#22c55e"></div></div></div>
+        <div class="vital"><span>BP</span><strong>120/80</strong><div class="vital-bar"><div class="vb-fill" style="width:65%;background:#3b82f6"></div></div></div>
+        <div class="vital"><span>BMI</span><strong>24.1</strong><div class="vital-bar"><div class="vb-fill" style="width:70%;background:#a855f7"></div></div></div>
+        <div class="vital"><span>Cholesterol</span><strong>185 mg/dL</strong><div class="vital-bar"><div class="vb-fill" style="width:45%;background:#f59e0b"></div></div></div>
+      </div>
+      <div class="hc-result">
+        <span class="result-badge safe">✓ Low Risk Detected</span>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- ===== DISEASE CARDS ===== -->
+<section class="diseases" id="features">
+  <div class="section-header">
+    <span class="section-tag">Detection Modules</span>
+    <h2>Four Diseases. One Platform.</h2>
+    <p>Comprehensive multi-disease prediction powered by ensemble machine learning.</p>
+  </div>
+  <div class="disease-grid">
+    <div class="disease-card" data-disease="diabetes" onclick="openPredictPanel('diabetes')">
+      <div class="dc-icon">🩸</div>
+      <h3>Diabetes</h3>
+      <p>Analyze glucose, insulin, BMI and other indicators to assess Type 2 diabetes risk.</p>
+      <div class="dc-params">
+        <span>Glucose</span><span>Insulin</span><span>BMI</span><span>Age</span>
+      </div>
+      <button class="dc-btn">Predict Now →</button>
+    </div>
+    <div class="disease-card" data-disease="heart" onclick="openPredictPanel('heart')">
+      <div class="dc-icon">❤️</div>
+      <h3>Heart Disease</h3>
+      <p>Evaluate cholesterol, ECG data, chest pain patterns for cardiovascular risk assessment.</p>
+      <div class="dc-params">
+        <span>Cholesterol</span><span>ECG</span><span>BP</span><span>Chest Pain</span>
+      </div>
+      <button class="dc-btn">Predict Now →</button>
+    </div>
+    <div class="disease-card" data-disease="liver" onclick="openPredictPanel('liver')">
+      <div class="dc-icon">🫀</div>
+      <h3>Liver Disease</h3>
+      <p>Use liver enzyme levels and bilirubin markers for early hepatic condition detection.</p>
+      <div class="dc-params">
+        <span>Bilirubin</span><span>ALT</span><span>AST</span><span>Proteins</span>
+      </div>
+      <button class="dc-btn">Predict Now →</button>
+    </div>
+    <div class="disease-card" data-disease="kidney" onclick="openPredictPanel('kidney')">
+      <div class="dc-icon">🫘</div>
+      <h3>Kidney Disease</h3>
+      <p>Monitor creatinine, hemoglobin, and electrolyte levels to detect chronic kidney disease.</p>
+      <div class="dc-params">
+        <span>Creatinine</span><span>Hemoglobin</span><span>Sodium</span><span>Potassium</span>
+      </div>
+      <button class="dc-btn">Predict Now →</button>
+    </div>
+  </div>
+</section>
+ 
+<!-- ===== PREDICTION SECTION ===== -->
+<section class="predict-section" id="predict">
+  <div class="section-header">
+    <span class="section-tag">AI Prediction Engine</span>
+    <h2>Get Your Health Risk Analysis</h2>
+    <p>Enter your medical parameters below and receive an instant AI-powered disease risk assessment.</p>
+  </div>
+ 
+  <div class="predict-container">
+    <!-- Disease Selector -->
+    <div class="disease-tabs">
+      <button class="dtab active" data-target="form-diabetes" onclick="switchTab(this, 'form-diabetes')">🩸 Diabetes</button>
+      <button class="dtab" data-target="form-heart" onclick="switchTab(this, 'form-heart')">❤️ Heart</button>
+      <button class="dtab" data-target="form-liver" onclick="switchTab(this, 'form-liver')">🫀 Liver</button>
+      <button class="dtab" data-target="form-kidney" onclick="switchTab(this, 'form-kidney')">🫘 Kidney</button>
+    </div>
+ 
+    <div class="forms-area">
+      <!-- DIABETES FORM -->
+      <div class="predict-form active" id="form-diabetes">
+        <h3>Diabetes Risk Assessment</h3>
+        <div class="form-grid">
+          <div class="input-group"><label>Pregnancies</label><input type="number" id="d_pregnancies" placeholder="e.g. 2" min="0" max="20" /><span class="hint">Number of times pregnant</span></div>
+          <div class="input-group"><label>Glucose Level (mg/dL)</label><input type="number" id="d_glucose" placeholder="e.g. 120" min="0" max="400" /><span class="hint">Plasma glucose concentration</span></div>
+          <div class="input-group"><label>Blood Pressure (mmHg)</label><input type="number" id="d_bp" placeholder="e.g. 80" min="0" max="200" /><span class="hint">Diastolic blood pressure</span></div>
+          <div class="input-group"><label>Skin Thickness (mm)</label><input type="number" id="d_skin" placeholder="e.g. 20" min="0" max="100" /><span class="hint">Triceps skin fold thickness</span></div>
+          <div class="input-group"><label>Insulin (μU/mL)</label><input type="number" id="d_insulin" placeholder="e.g. 85" min="0" max="1000" /><span class="hint">2-Hour serum insulin</span></div>
+          <div class="input-group"><label>BMI (kg/m²)</label><input type="number" id="d_bmi" placeholder="e.g. 25.0" step="0.1" min="0" max="70" /><span class="hint">Body mass index</span></div>
+          <div class="input-group"><label>Diabetes Pedigree Function</label><input type="number" id="d_dpf" placeholder="e.g. 0.627" step="0.001" min="0" max="3" /><span class="hint">Genetic risk factor</span></div>
+          <div class="input-group"><label>Age</label><input type="number" id="d_age" placeholder="e.g. 35" min="1" max="120" /><span class="hint">Age in years</span></div>
+        </div>
+        <button class="btn-predict" onclick="submitPrediction('diabetes')">
+          <span>Analyze Diabetes Risk</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/></svg>
+        </button>
+      </div>
+ 
+      <!-- HEART FORM -->
+      <div class="predict-form" id="form-heart">
+        <h3>Heart Disease Risk Assessment</h3>
+        <div class="form-grid">
+          <div class="input-group"><label>Age</label><input type="number" id="h_age" placeholder="e.g. 50" min="1" max="120" /></div>
+          <div class="input-group">
+            <label>Sex</label>
+            <select id="h_sex"><option value="">Select</option><option value="1">Male</option><option value="0">Female</option></select>
+          </div>
+          <div class="input-group">
+            <label>Chest Pain Type</label>
+            <select id="h_cp"><option value="">Select</option><option value="0">Typical Angina</option><option value="1">Atypical Angina</option><option value="2">Non-Anginal Pain</option><option value="3">Asymptomatic</option></select>
+          </div>
+          <div class="input-group"><label>Resting BP (mmHg)</label><input type="number" id="h_trestbps" placeholder="e.g. 130" min="0" max="250" /></div>
+          <div class="input-group"><label>Cholesterol (mg/dL)</label><input type="number" id="h_chol" placeholder="e.g. 240" min="0" max="600" /></div>
+          <div class="input-group">
+            <label>Fasting Blood Sugar > 120?</label>
+            <select id="h_fbs"><option value="">Select</option><option value="1">Yes</option><option value="0">No</option></select>
+          </div>
+          <div class="input-group">
+            <label>Resting ECG Results</label>
+            <select id="h_restecg"><option value="">Select</option><option value="0">Normal</option><option value="1">ST-T Wave Abnormality</option><option value="2">Left Ventricular Hypertrophy</option></select>
+          </div>
+          <div class="input-group"><label>Max Heart Rate Achieved</label><input type="number" id="h_thalach" placeholder="e.g. 150" min="50" max="250" /></div>
+          <div class="input-group">
+            <label>Exercise Induced Angina</label>
+            <select id="h_exang"><option value="">Select</option><option value="1">Yes</option><option value="0">No</option></select>
+          </div>
+          <div class="input-group"><label>ST Depression (Oldpeak)</label><input type="number" id="h_oldpeak" placeholder="e.g. 1.5" step="0.1" min="0" max="10" /></div>
+          <div class="input-group">
+            <label>Slope of Peak Exercise ST</label>
+            <select id="h_slope"><option value="">Select</option><option value="0">Upsloping</option><option value="1">Flat</option><option value="2">Downsloping</option></select>
+          </div>
+          <div class="input-group"><label>Number of Major Vessels (0-3)</label><input type="number" id="h_ca" placeholder="e.g. 0" min="0" max="3" /></div>
+          <div class="input-group">
+            <label>Thalassemia</label>
+            <select id="h_thal"><option value="">Select</option><option value="1">Normal</option><option value="2">Fixed Defect</option><option value="3">Reversable Defect</option></select>
+          </div>
+        </div>
+        <button class="btn-predict" onclick="submitPrediction('heart')">
+          <span>Analyze Heart Risk</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+        </button>
+      </div>
+ 
+      <!-- LIVER FORM -->
+      <div class="predict-form" id="form-liver">
+        <h3>Liver Disease Risk Assessment</h3>
+        <div class="form-grid">
+          <div class="input-group"><label>Age</label><input type="number" id="l_age" placeholder="e.g. 45" min="1" max="120" /></div>
+          <div class="input-group">
+            <label>Gender</label>
+            <select id="l_gender"><option value="">Select</option><option value="1">Male</option><option value="0">Female</option></select>
+          </div>
+          <div class="input-group"><label>Total Bilirubin (mg/dL)</label><input type="number" id="l_tb" placeholder="e.g. 0.7" step="0.1" min="0" max="80" /></div>
+          <div class="input-group"><label>Direct Bilirubin (mg/dL)</label><input type="number" id="l_db" placeholder="e.g. 0.2" step="0.1" min="0" max="20" /></div>
+          <div class="input-group"><label>Alkaline Phosphotase (IU/L)</label><input type="number" id="l_alkphos" placeholder="e.g. 200" min="0" max="2000" /></div>
+          <div class="input-group"><label>Alanine Aminotransferase / SGPT (IU/L)</label><input type="number" id="l_sgpt" placeholder="e.g. 35" min="0" max="2000" /></div>
+          <div class="input-group"><label>Aspartate Aminotransferase / SGOT (IU/L)</label><input type="number" id="l_sgot" placeholder="e.g. 40" min="0" max="5000" /></div>
+          <div class="input-group"><label>Total Proteins (g/dL)</label><input type="number" id="l_tp" placeholder="e.g. 7.0" step="0.1" min="0" max="15" /></div>
+          <div class="input-group"><label>Albumin (g/dL)</label><input type="number" id="l_alb" placeholder="e.g. 4.2" step="0.1" min="0" max="10" /></div>
+          <div class="input-group"><label>Albumin/Globulin Ratio</label><input type="number" id="l_agr" placeholder="e.g. 1.2" step="0.1" min="0" max="3" /></div>
+        </div>
+        <button class="btn-predict" onclick="submitPrediction('liver')">
+          <span>Analyze Liver Risk</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+        </button>
+      </div>
+ 
+      <!-- KIDNEY FORM -->
+      <div class="predict-form" id="form-kidney">
+        <h3>Kidney Disease Risk Assessment</h3>
+        <div class="form-grid">
+          <div class="input-group"><label>Age</label><input type="number" id="k_age" placeholder="e.g. 48" min="1" max="120" /></div>
+          <div class="input-group"><label>Blood Pressure (mmHg)</label><input type="number" id="k_bp" placeholder="e.g. 80" min="0" max="200" /></div>
+          <div class="input-group"><label>Specific Gravity</label><input type="number" id="k_sg" placeholder="e.g. 1.020" step="0.001" min="1.000" max="1.030" /></div>
+          <div class="input-group"><label>Albumin (0-5)</label><input type="number" id="k_al" placeholder="e.g. 1" min="0" max="5" /></div>
+          <div class="input-group"><label>Sugar (0-5)</label><input type="number" id="k_su" placeholder="e.g. 0" min="0" max="5" /></div>
+          <div class="input-group"><label>Blood Urea (mg/dL)</label><input type="number" id="k_bu" placeholder="e.g. 30" min="0" max="400" /></div>
+          <div class="input-group"><label>Serum Creatinine (mg/dL)</label><input type="number" id="k_sc" placeholder="e.g. 1.0" step="0.1" min="0" max="50" /></div>
+          <div class="input-group"><label>Sodium (mEq/L)</label><input type="number" id="k_sod" placeholder="e.g. 140" min="100" max="200" /></div>
+          <div class="input-group"><label>Potassium (mEq/L)</label><input type="number" id="k_pot" placeholder="e.g. 4.5" step="0.1" min="2" max="10" /></div>
+          <div class="input-group"><label>Hemoglobin (g/dL)</label><input type="number" id="k_hemo" placeholder="e.g. 14.0" step="0.1" min="3" max="20" /></div>
+          <div class="input-group"><label>Packed Cell Volume (%)</label><input type="number" id="k_pcv" placeholder="e.g. 42" min="10" max="65" /></div>
+          <div class="input-group"><label>WBC Count (cells/cumm)</label><input type="number" id="k_wbc" placeholder="e.g. 8000" min="2000" max="30000" /></div>
+        </div>
+        <button class="btn-predict" onclick="submitPrediction('kidney')">
+          <span>Analyze Kidney Risk</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        </button>
+      </div>
+ 
+      <!-- RESULT PANEL -->
+      <div class="result-panel" id="resultPanel" style="display:none;">
+        <div class="result-icon" id="resultIcon"></div>
+        <h3 id="resultTitle"></h3>
+        <p id="resultMessage"></p>
+        <div class="result-risk" id="resultRisk"></div>
+        <div class="result-actions">
+          <button class="btn-outline" onclick="document.getElementById('resultPanel').style.display='none'">← New Analysis</button>
+          <button class="btn-primary" onclick="scrollTo('hospitals')">Find Hospitals →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- ===== FEATURES ===== -->
+<section class="features-section" id="about">
+  <div class="section-header">
+    <span class="section-tag">Why OmniHealth AI</span>
+    <h2>Intelligent Healthcare Features</h2>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feat-icon">🤖</div>
+      <h4>6 ML Algorithms</h4>
+      <p>Random Forest, SVM, XGBoost, Logistic Regression, Decision Tree & KNN ensemble for maximum accuracy.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feat-icon">⚡</div>
+      <h4>Instant Results</h4>
+      <p>Real-time disease risk prediction with immediate risk visualization and probability scores.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feat-icon">🏥</div>
+      <h4>Hospital Finder</h4>
+      <p>Automatically recommends nearby healthcare facilities based on detected disease risk.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feat-icon">💬</div>
+      <h4>AI Chatbot</h4>
+      <p>Intelligent chatbot assistant to guide users through inputs and explain prediction results.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feat-icon">🔒</div>
+      <h4>Secure & Private</h4>
+      <p>Medical data is protected with role-based access control, encrypted storage, and session security.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feat-icon">📊</div>
+      <h4>Prediction History</h4>
+      <p>Track your health over time with a personal dashboard showing historical prediction records.</p>
+    </div>
+  </div>
+</section>
+ 
+<!-- ===== HOW IT WORKS ===== -->
+<section class="how-section">
+  <div class="section-header">
+    <span class="section-tag">Process</span>
+    <h2>How It Works</h2>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-body">
+        <h4>Register & Login</h4>
+        <p>Create a secure account to access the prediction dashboard and save your health history.</p>
+      </div>
+    </div>
+    <div class="step-arrow">→</div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-body">
+        <h4>Enter Medical Data</h4>
+        <p>Input your health parameters such as glucose, BP, cholesterol, BMI and more.</p>
+      </div>
+    </div>
+    <div class="step-arrow">→</div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-body">
+        <h4>AI Analysis</h4>
+        <p>Our ML engine preprocesses data and runs it through ensemble models for maximum accuracy.</p>
+      </div>
+    </div>
+    <div class="step-arrow">→</div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <div class="step-body">
+        <h4>Get Results & Act</h4>
+        <p>Receive instant risk assessment with hospital recommendations and chatbot guidance.</p>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- ===== HOSPITALS SECTION ===== -->
+<section class="hospitals-section" id="hospitals">
+  <div class="section-header">
+    <span class="section-tag">Healthcare Network</span>
+    <h2>Find Nearby Hospitals</h2>
+    <p>Based on your prediction results, we recommend the most suitable healthcare facilities near you.</p>
+  </div>
+  <div class="hospital-search">
+    <input type="text" id="citySearch" placeholder="Enter your city or area..." />
+    <button class="btn-primary" onclick="searchHospitals()">Search Hospitals</button>
+  </div>
+  <div class="hospital-grid" id="hospitalGrid">
+    <div class="hospital-card">
+      <div class="hosp-badge">⭐ 4.8</div>
+      <h4>AIIMS Bhubaneswar</h4>
+      <p class="hosp-addr">📍 Sijua, Patrapada, Bhubaneswar, Odisha</p>
+      <div class="hosp-tags"><span>Cardiology</span><span>Endocrinology</span><span>Nephrology</span></div>
+      <a href="tel:+916742476789" class="btn-outline sm">📞 Contact</a>
+    </div>
+    <div class="hospital-card">
+      <div class="hosp-badge">⭐ 4.6</div>
+      <h4>SCB Medical College</h4>
+      <p class="hosp-addr">📍 Mangalabag, Cuttack, Odisha</p>
+      <div class="hosp-tags"><span>Multi-Specialty</span><span>Diabetes Care</span></div>
+      <a href="tel:+916712501571" class="btn-outline sm">📞 Contact</a>
+    </div>
+    <div class="hospital-card">
+      <div class="hosp-badge">⭐ 4.5</div>
+      <h4>Apollo Hospitals</h4>
+      <p class="hosp-addr">📍 Plot 251, Sainik School Road, Bhubaneswar</p>
+      <div class="hosp-tags"><span>Liver Transplant</span><span>Heart Surgery</span></div>
+      <a href="tel:+916742660000" class="btn-outline sm">📞 Contact</a>
+    </div>
+    <div class="hospital-card">
+      <div class="hosp-badge">⭐ 4.4</div>
+      <h4>Kalinga Hospital</h4>
+      <p class="hosp-addr">📍 Nayapalli, Bhubaneswar, Odisha</p>
+      <div class="hosp-tags"><span>Nephrology</span><span>Urology</span></div>
+      <a href="tel:+916742553141" class="btn-outline sm">📞 Contact</a>
+    </div>
+  </div>
+</section>
+ 
+<!-- ===== CONTACT SECTION ===== -->
+<section class="contact-section" id="contact">
+  <div class="section-header light">
+    <span class="section-tag">Contact Us</span>
+    <h2>Have Questions?</h2>
+    <p>Our team is here to help with any queries about OmniHealth AI.</p>
+  </div>
+  <div class="contact-grid">
+    <div class="contact-info">
+      <div class="ci-item"><span class="ci-icon">📧</span><div><h5>Email</h5><p>support@omnihealth.ai</p></div></div>
+      <div class="ci-item"><span class="ci-icon">📞</span><div><h5>Phone</h5><p>+91 98765 43210</p></div></div>
+      <div class="ci-item"><span class="ci-icon">📍</span><div><h5>Address</h5><p>DRIEMS University, Tangi, Cuttack - 754022, Odisha</p></div></div>
+    </div>
+    <form class="contact-form" id="contactForm" onsubmit="submitFeedback(event)">
+      <input type="text" placeholder="Your Name" required />
+      <input type="email" placeholder="Email Address" required />
+      <textarea rows="4" placeholder="Your message or feedback..."></textarea>
+      <button type="submit" class="btn-primary">Send Message</button>
+    </form>
+  </div>
+</section>
+ 
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+  <div class="footer-content">
+    <div class="footer-brand">
+      <span class="brand-icon">⬡</span>
+      <span class="brand-text">OmniHealth <em>AI</em></span>
+      <p>Empowering preventive healthcare through artificial intelligence.</p>
+    </div>
+    <div class="footer-links">
+      <h5>Navigation</h5>
+      <a href="#home">Home</a>
+      <a href="#predict">Predict</a>
+      <a href="#features">Features</a>
+      <a href="#hospitals">Hospitals</a>
+    </div>
+    <div class="footer-links">
+      <h5>Legal</h5>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Service</a>
+      <a href="#">Disclaimer</a>
+    </div>
+    <div class="footer-links">
+      <h5>Project</h5>
+      <a href="#">DRIEMS University</a>
+      <a href="#">About Team</a>
+      <a href="#">Research Paper</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 OmniHealth AI — B.Tech Project by Mihir Kumar Das, Mohammad Mojahid & Monali Dalai</p>
+    <p class="disclaimer">⚠️ This system is for educational/preliminary screening purposes only. Consult a qualified physician for medical diagnosis.</p>
+  </div>
+</footer>
+ 
+<!-- ===== CHATBOT ===== -->
+<div class="chatbot-bubble" id="chatbotBubble" onclick="toggleChatbot()">
+  <span id="chatIcon">💬</span>
+</div>
+<div class="chatbot-window" id="chatbotWindow">
+  <div class="chat-header">
+    <span>🤖 OmniHealth Assistant (with Voice)</span>
+    <button onclick="toggleChatbot()">✕</button>
+  </div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="chat-msg bot">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;">
+        <p>Hello! I'm your OmniHealth AI assistant. I can help you understand the prediction inputs, interpret results, and guide you through the system. What would you like to know?</p>
+        <button class="voice-btn-init" style="background: none; border: none; cursor: pointer; font-size: 1.1rem; padding: 0; margin-top: -2px;" title="Play audio">🔊</button>
+      </div>
+    </div>
+    <div class="chat-suggestions">
+      <button onclick="chatSend('What is BMI?')">What is BMI?</button>
+      <button onclick="chatSend('How accurate is the prediction?')">How accurate?</button>
+      <button onclick="chatSend('What is diabetes risk?')">Diabetes risk?</button>
+      <button onclick="chatSend('Tell me about heart disease symptoms')">Heart disease?</button>
+    </div>
+  </div>
+  <div class="chat-input-area">
+    <input type="text" id="chatInput" placeholder="Ask me anything..." onkeypress="if(event.key==='Enter')chatSend()" />
+    <button onclick="chatSend()">➤</button>
+    <button class="voice-btn-mic" style="background: none; border: none; cursor: pointer; font-size: 1.1rem; padding: 0;" title="Speak message">🎤</button>
+  </div>
+</div>
+ 
+<!-- ===== LOGIN MODAL ===== -->
+<div class="modal-overlay" id="loginModal" onclick="closeModalOutside(event,'loginModal')">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('loginModal')">✕</button>
+    <h2>Welcome Back</h2>
+    <p class="modal-sub">Sign in to access your health dashboard</p>
+    <form onsubmit="handleLogin(event)">
+      <div class="input-group"><label>Email Address</label><input type="email" id="loginEmail" placeholder="you@example.com" required /></div>
+      <div class="input-group"><label>Password</label><input type="password" id="loginPass" placeholder="••••••••" required /></div>
+      <div class="modal-opts">
+        <label><input type="checkbox" /> Remember me</label>
+        <a href="#">Forgot Password?</a>
+      </div>
+      <button type="submit" class="btn-primary full">Login</button>
+      <p class="modal-switch">Don't have an account? <a href="#" onclick="switchModal('loginModal','registerModal')">Sign Up</a></p>
+    </form>
+  </div>
+</div>
+ 
+<!-- ===== REGISTER MODAL ===== -->
+<div class="modal-overlay" id="registerModal" onclick="closeModalOutside(event,'registerModal')">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('registerModal')">✕</button>
+    <h2>Create Account</h2>
+    <p class="modal-sub">Join OmniHealth AI for personalized health monitoring</p>
+    <form onsubmit="handleRegister(event)">
+      <div class="form-row">
+        <div class="input-group"><label>First Name</label><input type="text" placeholder="John" required /></div>
+        <div class="input-group"><label>Last Name</label><input type="text" placeholder="Doe" required /></div>
+      </div>
+      <div class="input-group"><label>Email Address</label><input type="email" placeholder="you@example.com" required /></div>
+      <div class="input-group"><label>Phone Number</label><input type="tel" placeholder="+91 9876543210" /></div>
+      <div class="input-group"><label>Password</label><input type="password" placeholder="••••••••" required /></div>
+      <div class="input-group"><label>Confirm Password</label><input type="password" placeholder="••••••••" required /></div>
+      <button type="submit" class="btn-primary full">Create Account</button>
+      <p class="modal-switch">Already have an account? <a href="#" onclick="switchModal('registerModal','loginModal')">Login</a></p>
+    </form>
+  </div>
+</div>
+ 
+<!-- ===== TOAST ===== -->
+<div class="toast" id="toast"></div>
+ 
+<script src="/static/script.js"></script>
+</body>
+</html>
