@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OmniHealth AI Admin Dashboard</title>
+  <link rel="stylesheet" href="/static/admin.css">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">OH</span>
+        <div>
+          <h2>OmniHealth AI</h2>
+          <p>Admin Command Center</p>
+        </div>
+      </div>
+
+      <nav class="side-nav" aria-label="Admin navigation">
+        <button class="nav-link active" data-section="dashboard">Dashboard Overview</button>
+        <button class="nav-link" data-section="users">Users Management</button>
+        <button class="nav-link" data-section="predictions">Prediction Records</button>
+        <button class="nav-link" data-section="feedback">Feedback Messages</button>
+        <button class="nav-link" data-section="hospitals">Hospitals Data</button>
+      </nav>
+
+      <div class="admin-profile">
+        <span class="profile-avatar">AI</span>
+        <div>
+          <p>Administrator</p>
+          <strong id="adminEmail">admin@omnihealth.com</strong>
+        </div>
+      </div>
+      <button class="logout-btn" id="logoutBtn">Logout</button>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <span class="eyebrow">Healthcare Intelligence</span>
+          <h1 id="pageTitle">Dashboard</h1>
+        </div>
+        <button class="refresh-btn" id="refreshBtn">Refresh Data</button>
+      </header>
+
+      <section class="admin-section active" id="section-dashboard">
+        <div class="hero-panel">
+          <div>
+            <span class="eyebrow">System Overview</span>
+            <h2>OmniHealth AI Operations</h2>
+            <p>Monitor registrations, predictions, feedback, hospitals, and daily activity from one secure admin workspace.</p>
+          </div>
+          <div class="hero-metric">
+            <span id="todayPredictions">0</span>
+            <small>Predictions Today</small>
+          </div>
+        </div>
+
+        <div class="cards six">
+          <article class="stat-card teal"><span>Total Users</span><strong id="usersCount">0</strong><p>Registered accounts</p></article>
+          <article class="stat-card blue"><span>Total Predictions</span><strong id="predictionsCount">0</strong><p>Health scans completed</p></article>
+          <article class="stat-card amber"><span>Total Feedback</span><strong id="feedbackCount">0</strong><p>User messages</p></article>
+          <article class="stat-card green"><span>Total Hospitals</span><strong id="hospitalsCount">0</strong><p>Care network entries</p></article>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="panel">
+            <div class="panel-head"><div><span class="eyebrow">Latest Users</span><h2>Recent Registrations</h2></div></div>
+            <div class="activity-list" id="dashboardUsers"></div>
+          </article>
+          <article class="panel">
+            <div class="panel-head"><div><span class="eyebrow">Latest Scans</span><h2>Recent Predictions</h2></div></div>
+            <div class="activity-list" id="dashboardPredictions"></div>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="panel chart-panel">
+            <div class="panel-head"><div><span class="eyebrow">Daily Activity</span><h2>Predictions Chart</h2></div></div>
+            <canvas id="dailyChart"></canvas>
+          </article>
+          <article class="panel chart-panel">
+            <div class="panel-head"><div><span class="eyebrow">Growth</span><h2>Users Growth</h2></div></div>
+            <canvas id="growthChart"></canvas>
+          </article>
+        </div>
+      </section>
+
+      <section class="admin-section" id="section-users">
+        <div class="panel">
+          <div class="panel-head">
+            <div><span class="eyebrow">Registrations</span><h2>Users</h2></div>
+            <div class="filters">
+              <input id="userSearch" type="search" placeholder="Search users...">
+              <select id="roleFilter">
+                <option value="">All roles</option>
+                <option value="admin">Admins</option>
+                <option value="user">Users</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th><th>First Name</th><th>Last Name</th><th>Email</th><th>Role</th><th>Created</th><th>Last Login</th><th>Status</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="usersTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="admin-section" id="section-predictions">
+        <div class="panel">
+          <div class="panel-head">
+            <div><span class="eyebrow">Health Scan History</span><h2>Predictions</h2></div>
+            <div class="filters">
+              <select id="diseaseFilter"><option value="">All diseases</option></select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>User</th><th>Email</th><th>Disease</th><th>Result</th><th>Risk %</th><th>Model</th><th>Created</th>
+                </tr>
+              </thead>
+              <tbody id="predictionsTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="admin-section" id="section-hospitals">
+        <div class="panel">
+          <div class="panel-head">
+            <div><span class="eyebrow">Care Network</span><h2>Hospitals</h2></div>
+            <button class="primary-btn" id="addHospitalBtn">Add Hospital</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th><th>City</th><th>State</th><th>Phone</th><th>Specialties</th><th>Rating</th><th>Status</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="hospitalsTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="admin-section" id="section-feedback">
+        <div class="panel">
+          <div class="panel-head">
+            <div><span class="eyebrow">User Voice</span><h2>Feedback Messages</h2></div>
+          </div>
+          <div class="feedback-list" id="feedbackList"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <div class="modal-overlay" id="userModal" aria-hidden="true">
+    <div class="modal">
+      <button class="modal-close" data-close-modal>&times;</button>
+      <h2>User Details</h2>
+      <div id="userModalBody"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="hospitalModal" aria-hidden="true">
+    <div class="modal">
+      <button class="modal-close" data-close-modal>&times;</button>
+      <h2 id="hospitalModalTitle">Add Hospital</h2>
+      <form id="hospitalForm" class="form-grid">
+        <input type="hidden" id="hospitalId">
+        <label>Name<input id="hospitalName" required></label>
+        <label>Address<input id="hospitalAddress" required></label>
+        <label>City<input id="hospitalCity" required></label>
+        <label>State<input id="hospitalState"></label>
+        <label>Phone<input id="hospitalPhone"></label>
+        <label>Email<input id="hospitalEmail" type="email"></label>
+        <label>Website<input id="hospitalWebsite"></label>
+        <label>Rating<input id="hospitalRating" type="number" min="0" max="5" step="0.1"></label>
+        <label class="full">Specialties<input id="hospitalSpecialties" placeholder="Cardiology, Nephrology"></label>
+        <label class="check-row"><input id="hospitalActive" type="checkbox" checked> Active</label>
+        <button class="primary-btn full" type="submit">Save Hospital</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="adminToast"></div>
+  <script src="/static/admin.js"></script>
+</body>
+</html>

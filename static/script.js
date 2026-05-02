@@ -5,6 +5,7 @@
 /* ---- NAVBAR SCROLL ---- */
 window.addEventListener('scroll', () => {
   const navbar = document.getElementById('navbar');
+  if (!navbar) return;
   if (window.scrollY > 40) navbar.classList.add('scrolled');
   else navbar.classList.remove('scrolled');
 
@@ -20,9 +21,12 @@ window.addEventListener('scroll', () => {
 });
 
 /* ---- HAMBURGER MENU ---- */
-document.getElementById('hamburger').addEventListener('click', () => {
-  document.getElementById('navLinks').classList.toggle('open');
-});
+const hamburger = document.getElementById('hamburger');
+if (hamburger) {
+  hamburger.addEventListener('click', () => {
+    document.getElementById('navLinks')?.classList.toggle('open');
+  });
+}
 
 /* ---- SMOOTH SCROLL HELPER ---- */
 function scrollTo(id) {
@@ -50,15 +54,17 @@ function animateCounters() {
 const heroObs = new IntersectionObserver((entries) => {
   if (entries[0].isIntersecting) animateCounters();
 }, { threshold: 0.3 });
-heroObs.observe(document.querySelector('.hero'));
+const hero = document.querySelector('.hero');
+if (hero) heroObs.observe(hero);
 
 /* ---- DISEASE TABS ---- */
 function switchTab(btn, formId) {
   document.querySelectorAll('.dtab').forEach(t => t.classList.remove('active'));
   document.querySelectorAll('.predict-form').forEach(f => f.classList.remove('active'));
   btn.classList.add('active');
-  document.getElementById(formId).classList.add('active');
-  document.getElementById('resultPanel').style.display = 'none';
+  document.getElementById(formId)?.classList.add('active');
+  const resultPanel = document.getElementById('resultPanel');
+  if (resultPanel) resultPanel.style.display = 'none';
 }
 
 // Symptoms for each disease
@@ -192,8 +198,8 @@ function openPredictPanel(disease) {
   // Then setup the form
   tabs.forEach(t => t.classList.remove('active'));
   document.querySelectorAll('.predict-form').forEach(f => f.classList.remove('active'));
-  tabs[tabBtnIndex[disease]].classList.add('active');
-  document.getElementById(target).classList.add('active');
+  tabs[tabBtnIndex[disease]]?.classList.add('active');
+  document.getElementById(target)?.classList.add('active');
 }
 
 /* ---- PREDICTION SUBMISSION ---- */
@@ -424,6 +430,8 @@ function submitFeedback(e) {
 }
 
 /* ---- CHATBOT with VOICE ---- */
+let pendingDoctorLookup = null;
+
 const chatResponses = {
   'bmi': 'BMI (Body Mass Index) is calculated as weight (kg) ÷ height² (m²). A normal BMI is 18.5–24.9. Overweight is 25–29.9, and obese is 30+. High BMI is a risk factor for diabetes and heart disease.',
   'glucose': 'Normal fasting blood glucose is 70–99 mg/dL. Prediabetes is 100–125 mg/dL, and diabetes is 126 mg/dL or higher. Post-meal (2-hour) normal is below 140 mg/dL.',
@@ -466,12 +474,13 @@ function toggleChatbot() {
   document.getElementById('chatIcon').textContent = win.classList.contains('open') ? '✕' : '💬';
 }
 
-function chatSend(message) {
+async function chatSend(message) {
   const input = document.getElementById('chatInput');
-  const msg = message || input.value.trim();
+  const msg = message || input?.value.trim();
   if (!msg) return;
 
   const messagesDiv = document.getElementById('chatMessages');
+  if (!messagesDiv) return;
 
   // Add user message
   const userDiv = document.createElement('div');
@@ -479,41 +488,265 @@ function chatSend(message) {
   userDiv.innerHTML = `<p>${escapeHtml(msg)}</p>`;
   messagesDiv.appendChild(userDiv);
 
-  input.value = '';
+  if (input) input.value = '';
 
-  // Find response
-  const lower = msg.toLowerCase();
-  let response = 'I can help with questions about BMI, glucose levels, cholesterol, blood pressure, disease prediction accuracy, and how to use OmniHealth AI. What would you like to know?';
+  const loadingDiv = document.createElement('div');
+  loadingDiv.className = 'chat-msg bot';
+  loadingDiv.innerHTML = `<p>${pendingDoctorLookup ? 'Finding nearby specialists...' : 'Analyzing your symptoms...'}</p>`;
+  messagesDiv.appendChild(loadingDiv);
+  messagesDiv.scrollTop = messagesDiv.scrollHeight;
 
-  for (const [key, val] of Object.entries(chatResponses)) {
-    if (lower.includes(key)) { response = val; break; }
+  if (pendingDoctorLookup) {
+    const lookup = pendingDoctorLookup;
+    pendingDoctorLookup = null;
+    await suggestNearbyDoctors(msg, lookup, loadingDiv);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    return;
   }
 
-  // Simulate typing delay and add voice
-  setTimeout(() => {
-    const botDiv = document.createElement('div');
-    botDiv.className = 'chat-msg bot';
-    botDiv.innerHTML = `<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;">
-      <p>${response}</p>
-      <button class="voice-btn" data-text="${escapeHtml(response)}" style="background: none; border: none; cursor: pointer; font-size: 1.1rem; padding: 0; margin-top: -2px;" title="Play audio">🔊</button>
-    </div>`;
-    messagesDiv.appendChild(botDiv);
-    
-    // Add event listener to voice button
-    const voiceBtn = botDiv.querySelector('.voice-btn');
+  let data;
+  try {
+    const response = await fetch('/api/chatbot', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: msg })
+    });
+
+    data = await response.json();
+    if (!response.ok || data.success === false) {
+      throw new Error(data.message || data.answer || 'Chatbot request failed');
+    }
+  } catch (err) {
+    data = getLocalChatbotFallback(msg);
+    showToast('Using offline symptom assistant', 'info');
+  }
+
+  const disease = data.disease || 'Health Guidance';
+  const risk = Number.isFinite(Number(data.risk_percent)) ? Math.round(Number(data.risk_percent)) : 0;
+  const label = data.risk_label || (risk > 60 ? 'High Risk' : risk > 35 ? 'Moderate Risk' : 'Low Risk');
+  const answer = data.answer || 'I reviewed your message. Please share more symptoms for a better screening response.';
+  const recommendation = data.medical_advice || data.recommendation || 'Consult a qualified healthcare professional for a reliable diagnosis.';
+  const spokenResponse = `${disease}. Risk ${risk} percent, ${label}. ${answer} ${recommendation}`;
+  const riskColor = risk > 60 ? '#ef4444' : risk > 35 ? '#f59e0b' : '#22c55e';
+  const careType = getCareTypeForDisease(disease);
+  const shouldOfferDoctorLookup = careType && disease !== 'General Health Guidance' && disease !== 'General Symptom Review';
+
+  loadingDiv.innerHTML = `
+    <div class="chat-analysis">
+      <div class="chat-analysis-head">
+        <strong>${escapeHtml(disease)}</strong>
+        <button class="voice-btn" data-text="${escapeHtml(spokenResponse)}" title="Play audio">🔊</button>
+      </div>
+      <div class="chat-risk-row">
+        <span>${risk}%</span>
+        <span style="color:${riskColor}">${escapeHtml(label)}</span>
+      </div>
+      <div class="chat-risk-bar">
+        <div style="width:${Math.min(risk, 100)}%;background:${riskColor};"></div>
+      </div>
+      <p>${escapeHtml(answer)}</p>
+      <p><strong>Advice:</strong> ${escapeHtml(recommendation)}</p>
+      ${shouldOfferDoctorLookup ? '<p class="doctor-location-prompt"><strong>Nearby care:</strong> Please type your city or location and I will suggest a nearby specialist for this result.</p>' : ''}
+    </div>
+  `;
+
+  if (shouldOfferDoctorLookup) {
+    pendingDoctorLookup = { disease, careType };
+  }
+
+  const voiceBtn = loadingDiv.querySelector('.voice-btn');
+  if (voiceBtn) {
     voiceBtn.addEventListener('click', function() {
-      const text = this.getAttribute('data-text');
-      speakText(text);
+      speakText(this.getAttribute('data-text'));
       showToast('Playing audio...', 'info');
     });
-    
-    messagesDiv.scrollTop = messagesDiv.scrollHeight;
-    
-    // Auto-play the response
-    speakText(response);
-  }, 600);
+  }
+
+  speakText(spokenResponse);
 
   messagesDiv.scrollTop = messagesDiv.scrollHeight;
+}
+
+function getCareTypeForDisease(disease) {
+  const text = String(disease || '').toLowerCase();
+  if (text.includes('diabetes')) return 'Endocrinologist / diabetes specialist';
+  if (text.includes('heart') || text.includes('cardio')) return 'Cardiologist';
+  if (text.includes('kidney') || text.includes('renal')) return 'Nephrologist';
+  if (text.includes('liver') || text.includes('hepat')) return 'Hepatologist / gastroenterologist';
+  if (text.includes('hypertension') || text.includes('blood pressure')) return 'Cardiologist or physician';
+  if (text.includes('infection') || text.includes('fever')) return 'General physician';
+  if (text.includes('fatigue')) return 'General physician';
+  return '';
+}
+
+function getHospitalDiseaseQuery(disease, careType) {
+  const text = `${disease || ''} ${careType || ''}`.toLowerCase();
+  if (text.includes('diabetes') || text.includes('endocrin')) return 'Diabetes';
+  if (text.includes('heart') || text.includes('cardio')) return 'Cardiology';
+  if (text.includes('kidney') || text.includes('nephro')) return 'Nephrology';
+  if (text.includes('liver') || text.includes('hepat')) return 'Liver';
+  return '';
+}
+
+async function suggestNearbyDoctors(location, lookup, targetDiv) {
+  const city = String(location || '').trim();
+  if (!city) {
+    pendingDoctorLookup = lookup;
+    targetDiv.innerHTML = '<p>Please type your city or location so I can find nearby specialist options.</p>';
+    return;
+  }
+
+  const diseaseQuery = getHospitalDiseaseQuery(lookup.disease, lookup.careType);
+  let hospitals = [];
+
+  try {
+    const params = new URLSearchParams({ city });
+    if (diseaseQuery) params.set('disease', diseaseQuery);
+    const response = await fetch(`/api/hospitals?${params.toString()}`);
+    const data = await response.json();
+    if (!response.ok || data.success === false) throw new Error('Hospital lookup failed');
+    hospitals = data.hospitals || [];
+
+    if (!hospitals.length && diseaseQuery) {
+      const fallbackResponse = await fetch(`/api/hospitals?city=${encodeURIComponent(city)}`);
+      const fallbackData = await fallbackResponse.json();
+      hospitals = fallbackData.hospitals || [];
+    }
+  } catch (err) {
+    hospitals = getLocalHospitalSuggestions(city, diseaseQuery);
+  }
+
+  const topHospitals = hospitals.slice(0, 3);
+  if (!topHospitals.length) {
+    targetDiv.innerHTML = `
+      <div class="chat-analysis">
+        <p>I could not find a listed specialist near "${escapeHtml(city)}" yet.</p>
+        <p><strong>Next step:</strong> Search for a ${escapeHtml(lookup.careType)} near ${escapeHtml(city)}, or contact a nearby multi-specialty hospital for referral.</p>
+      </div>
+    `;
+    return;
+  }
+
+  const doctorText = `For ${lookup.disease}, look for a ${lookup.careType}. Nearest options in ${city}: ${topHospitals.map(h => h.name).join(', ')}.`;
+  targetDiv.innerHTML = `
+    <div class="chat-analysis">
+      <div class="chat-analysis-head">
+        <strong>Nearby ${escapeHtml(lookup.careType)}</strong>
+        <button class="voice-btn" data-text="${escapeHtml(doctorText)}" title="Play audio">🔊</button>
+      </div>
+      <p>For <strong>${escapeHtml(lookup.disease)}</strong>, consult a ${escapeHtml(lookup.careType)} near ${escapeHtml(city)}.</p>
+      <div class="doctor-suggestions">
+        ${topHospitals.map(hospital => renderDoctorSuggestion(hospital)).join('')}
+      </div>
+    </div>
+  `;
+
+  const voiceBtn = targetDiv.querySelector('.voice-btn');
+  if (voiceBtn) {
+    voiceBtn.addEventListener('click', function() {
+      speakText(this.getAttribute('data-text'));
+      showToast('Playing audio...', 'info');
+    });
+  }
+  speakText(doctorText);
+}
+
+function renderDoctorSuggestion(hospital) {
+  const specialties = Array.isArray(hospital.specialties) ? hospital.specialties : [];
+  const address = [hospital.address, hospital.city, hospital.state].filter(Boolean).join(', ');
+  return `
+    <div class="doctor-suggestion">
+      <strong>${escapeHtml(hospital.name || 'Nearby hospital')}</strong>
+      <span>${escapeHtml(address || 'Address not listed')}</span>
+      ${specialties.length ? `<small>${specialties.map(escapeHtml).join(' • ')}</small>` : ''}
+      ${hospital.phone ? `<a href="tel:${escapeAttr(hospital.phone)}">Call ${escapeHtml(hospital.phone)}</a>` : ''}
+    </div>
+  `;
+}
+
+function getLocalHospitalSuggestions(city, diseaseQuery) {
+  const allHospitals = [
+    { name: 'AIIMS Bhubaneswar', address: 'Sijua, Patrapada', city: 'Bhubaneswar', state: 'Odisha', specialties: ['Cardiology','Endocrinology','Nephrology'], rating: 4.8, phone: '+916742476789' },
+    { name: 'SCB Medical College', address: 'Mangalabag', city: 'Cuttack', state: 'Odisha', specialties: ['Multi-Specialty','Diabetes Care'], rating: 4.6, phone: '+916712501571' },
+    { name: 'Apollo Hospitals', address: 'Plot 251, Sainik School Road', city: 'Bhubaneswar', state: 'Odisha', specialties: ['Liver Transplant','Heart Surgery'], rating: 4.5, phone: '+916742660000' },
+    { name: 'Kalinga Hospital', address: 'Nayapalli', city: 'Bhubaneswar', state: 'Odisha', specialties: ['Nephrology','Urology'], rating: 4.4, phone: '+916742553141' }
+  ];
+  const cityText = String(city || '').toLowerCase();
+  const diseaseText = String(diseaseQuery || '').toLowerCase();
+  return allHospitals.filter(hospital => {
+    const matchesCity = !cityText || `${hospital.city} ${hospital.address}`.toLowerCase().includes(cityText);
+    const matchesDisease = !diseaseText || hospital.specialties.some(item => item.toLowerCase().includes(diseaseText));
+    return matchesCity && matchesDisease;
+  });
+}
+
+function getLocalChatbotFallback(message) {
+  const lower = message.toLowerCase();
+  const rules = [
+    {
+      disease: 'Possible Diabetes',
+      terms: ['frequent urination', 'urinate', 'urinating', 'thirst', 'blurred vision', 'sugar', 'glucose', 'slow wound'],
+      answer: 'Frequent urination, thirst, blurred vision, or slow wound healing can suggest diabetes risk.',
+      recommendation: 'Check blood glucose or HbA1c and consult a doctor.'
+    },
+    {
+      disease: 'Possible Heart Disease',
+      terms: ['chest pain', 'shortness of breath', 'palpitation', 'left arm pain', 'jaw pain'],
+      answer: 'Chest pain, breathlessness, palpitations, or pain spreading to the arm or jaw can indicate heart risk.',
+      recommendation: 'Seek urgent care for chest pain, severe breathlessness, fainting, or sweating.'
+    },
+    {
+      disease: 'Possible Kidney Disease',
+      terms: ['swelling', 'foamy urine', 'blood in urine', 'creatinine', 'reduced urine'],
+      answer: 'Swelling and urine changes may point toward kidney problems.',
+      recommendation: 'Consider kidney function tests and consult a physician.'
+    },
+    {
+      disease: 'Possible Liver Disease',
+      terms: ['jaundice', 'yellow eyes', 'dark urine', 'abdominal pain', 'bilirubin'],
+      answer: 'Yellow eyes, dark urine, and abdominal pain may be linked with liver disease.',
+      recommendation: 'Get liver function tests and seek medical advice.'
+    },
+    {
+      disease: 'Possible Hypertension',
+      terms: ['high blood pressure', 'hypertension', 'bp', 'headache', 'dizziness'],
+      answer: 'Headache, dizziness, or known high BP readings may suggest hypertension.',
+      recommendation: 'Measure blood pressure and consult a doctor if readings stay high.'
+    },
+    {
+      disease: 'Possible Fever or Infection',
+      terms: ['fever', 'chills', 'cough', 'sore throat', 'infection', 'pus'],
+      answer: 'Fever, chills, cough, sore throat, or pus can indicate fever or infection.',
+      recommendation: 'Rest, hydrate, monitor temperature, and consult a doctor if symptoms worsen.'
+    },
+    {
+      disease: 'Possible Fatigue Related Condition',
+      terms: ['fatigue', 'tired', 'weakness', 'low energy'],
+      answer: 'Persistent fatigue can relate to anemia, thyroid issues, infection, diabetes, sleep, or stress.',
+      recommendation: 'Consider basic blood tests and consult a doctor if it persists.'
+    }
+  ];
+
+  const match = rules.find(rule => rule.terms.some(term => lower.includes(term)));
+  if (!match) {
+    return {
+      disease: 'General Symptom Review',
+      risk_percent: 25,
+      risk_label: 'Low Risk',
+      answer: 'Please describe your symptoms, duration, severity, and any known medical values for better screening guidance.',
+      recommendation: 'Seek urgent care for chest pain, breathing trouble, fainting, confusion, or severe symptoms.'
+    };
+  }
+
+  const matches = match.terms.filter(term => lower.includes(term)).length;
+  const risk = Math.min(85, 30 + matches * 15);
+  return {
+    disease: match.disease,
+    risk_percent: risk,
+    risk_label: risk > 60 ? 'High Risk' : risk > 35 ? 'Moderate Risk' : 'Low Risk',
+    answer: match.answer,
+    recommendation: match.recommendation
+  };
 }
 
 /* ---- MODALS ---- */
@@ -548,18 +781,20 @@ function handleLogin(e) {
   .then(data => {
     if (data.success) {
       localStorage.setItem('token', data.token);
+      localStorage.setItem('userEmail', email);
+
+      if (data.user.role === "admin") {
+        window.location = "/admin";
+        return;
+      }
+
       closeModal('loginModal');
       showToast('Welcome back!', 'success');
       updateNavForLoggedIn(email);
-    } else {
-      showToast(data.message || 'Login failed', 'error');
     }
   })
-  .catch(() => {
-    // Demo mode fallback
-    closeModal('loginModal');
-    showToast('Logged in (Demo Mode)', 'success');
-    updateNavForLoggedIn(email);
+  .catch(err => {
+    showToast('Login failed. Please check your credentials.', 'error');
   });
 }
 
@@ -587,6 +822,7 @@ function handleLogout() {
 /* ---- TOAST ---- */
 function showToast(msg, type = 'info') {
   const toast = document.getElementById('toast');
+  if (!toast) return;
   toast.textContent = msg;
   toast.className = `toast ${type} show`;
   setTimeout(() => toast.classList.remove('show'), 3200);
@@ -599,6 +835,10 @@ function escapeHtml(text) {
   const div = document.createElement('div');
   div.appendChild(document.createTextNode(text));
   return div.innerHTML;
+}
+
+function escapeAttr(text) {
+  return escapeHtml(String(text || '')).replace(/"/g, '&quot;');
 }
 
 /* ---- SCROLL ANIMATIONS (IntersectionObserver) ---- */
@@ -624,7 +864,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Close mobile nav on link click
   document.querySelectorAll('.nav-link').forEach(link => {
     link.addEventListener('click', () => {
-      document.getElementById('navLinks').classList.remove('open');
+      document.getElementById('navLinks')?.classList.remove('open');
     });
   });
 
@@ -640,17 +880,48 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Initialize microphone button
   const micBtn = document.querySelector('.voice-btn-mic');
+
   if (micBtn) {
-    micBtn.addEventListener('click', function() {
-      const inputText = document.getElementById('chatInput').value.trim();
-      if (inputText) {
-        speakText(inputText);
-        showToast('Speaking: ' + inputText, 'info');
-      } else {
-        showToast('Please type a message first', 'warning');
-      }
-    });
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      showToast('Voice recognition not supported in this browser', 'error');
+    } else {
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.continuous = false;
+      recognition.interimResults = false;
+
+      micBtn.addEventListener('click', function() {
+        showToast('Listening... Speak now', 'info');
+        recognition.start();
+      });
+
+      recognition.onresult = function(event) {
+        const transcript = event.results[0][0].transcript;
+        const chatInput = document.getElementById('chatInput');
+        if (chatInput) chatInput.value = transcript;
+        showToast('You said: ' + transcript, 'success');
+        chatSend(transcript);
+      };
+
+      recognition.onerror = function(event) {
+        showToast('Mic error: ' + event.error, 'error');
+      };
+    }
   }
+
+  // Password visibility toggles
+  document.querySelectorAll('[data-toggle-password]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const input = document.getElementById(btn.dataset.togglePassword);
+      if (!input) return;
+      const showing = input.type === 'text';
+      input.type = showing ? 'password' : 'text';
+      btn.textContent = showing ? '👁' : '🙈';
+      btn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+    });
+  });
 
   // Restore session
   const token = localStorage.getItem('token');
